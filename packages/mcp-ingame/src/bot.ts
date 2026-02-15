@@ -53,6 +53,8 @@ export async function createBot(config: BotConfig): Promise<Bot> {
 
       // Configure pathfinder with default movements
       const movements = new Movements(bot!);
+      movements.canDig = false;
+      movements.allow1by1towers = false;
       bot!.pathfinder.setMovements(movements);
 
       // Configure auto-eat (disabled by default — tools can enable it)

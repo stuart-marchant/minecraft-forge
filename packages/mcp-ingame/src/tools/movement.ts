@@ -47,20 +47,66 @@ export function registerMovementTools(server: McpServer): void {
       try {
         // Attempt pathfinder if available
         if (bot.pathfinder) {
-          const goal = new goals.GoalBlock(x, y, targetZ);
-          await Promise.race([
-            bot.pathfinder.goto(goal).catch((err: Error) => {
-              // GoalChanged errors are expected when stopping, not real failures
-              if (err.message === "GoalChanged") return;
+          const gotoWithTimeout = async (timeoutMs: number = 30000) => {
+            const freshGoal = new goals.GoalNear(x, y, targetZ, 1);
+            let timer: ReturnType<typeof setTimeout>;
+            let timedOut = false;
+            try {
+              await Promise.race([
+                bot.pathfinder.goto(freshGoal),
+                new Promise<never>((_, reject) => {
+                  timer = setTimeout(() => {
+                    timedOut = true;
+                    bot.pathfinder.stop();
+                    reject(new Error("Movement timed out after 30 seconds"));
+                  }, timeoutMs);
+                }),
+              ]);
+            } catch (err: any) {
+              if (err.message === "GoalChanged" && timedOut) {
+                throw new Error("Movement timed out after 30 seconds");
+              }
               throw err;
-            }),
-            new Promise<void>((_, reject) =>
-              setTimeout(() => {
-                bot.pathfinder.stop();
-                reject(new Error("Movement timed out after 30 seconds"));
-              }, 30000)
-            ),
-          ]);
+            } finally {
+              clearTimeout(timer!);
+            }
+          };
+
+          try {
+            await gotoWithTimeout();
+          } catch (firstErr) {
+            // If pathfinding failed, try opening nearby closed doors and retry
+            let openedDoor = false;
+            const opened = new Set<string>();
+
+            for (let dx = -4; dx <= 4; dx++) {
+              for (let dy = -1; dy <= 1; dy++) {
+                for (let dz = -4; dz <= 4; dz++) {
+                  const pos = bot.entity.position.offset(dx, dy, dz).floored();
+                  const block = bot.blockAt(pos);
+                  if (!block || !block.name.includes("door")) continue;
+                  const props = block.getProperties();
+                  if ((props.open === false || props.open === "false") && (props.half === "lower" || props.half === undefined)) {
+                    const key = `${pos.x},${pos.y},${pos.z}`;
+                    if (opened.has(key)) continue;
+                    opened.add(key);
+                    try {
+                      await bot.activateBlock(block);
+                      openedDoor = true;
+                    } catch { /* ignore */ }
+                  }
+                }
+              }
+            }
+
+            if (openedDoor) {
+              // Wait for block state to propagate, then retry with fresh goal
+              await new Promise(r => setTimeout(r, 500));
+              await gotoWithTimeout();
+            } else {
+              throw firstErr;
+            }
+          }
         } else {
           // Fallback: look at target and walk forward
           await bot.lookAt(bot.entity.position.offset(x - bot.entity.position.x, 0, targetZ - bot.entity.position.z));
