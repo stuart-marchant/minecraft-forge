@@ -1,0 +1,22 @@
+{
+  "name": "minecraft-forge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "packages/mcp-ingame",
+    "packages/mcp-outgame"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "build:ingame": "npm run build -w packages/mcp-ingame",
+    "build:outgame": "npm run build -w packages/mcp-outgame",
+    "dev:ingame": "npm run dev -w packages/mcp-ingame",
+    "dev:outgame": "npm run dev -w packages/mcp-outgame",
+    "clean": "rm -rf packages/*/dist"
+  },
+  "engines": {
+    "node": ">=20.10.0"
+  }
+}

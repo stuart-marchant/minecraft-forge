@@ -1,0 +1,71 @@
+# Playbook: Build Emergency Shelter
+#
+# Builds a simple 5x5x4 cobblestone shelter at the bot's current position.
+# Requires cobblestone in inventory.
+
+name: build-shelter
+description: Build a 5x5x4 cobblestone shelter at current position
+version: 1
+
+prerequisites:
+  - tool: list_inventory
+    check: "has_item('cobblestone', 80)"  # Need ~80 blocks minimum
+
+steps:
+  - name: Get current position
+    tool: get_position
+    save_result: origin
+
+  - name: Equip cobblestone
+    tool: equip_item
+    args:
+      item: cobblestone
+      slot: hand
+
+  - name: Build floor (5x5)
+    tool: fill_area
+    args:
+      x1: "{{ origin.x }}"
+      y1: "{{ origin.y - 1 }}"
+      z1: "{{ origin.z }}"
+      x2: "{{ origin.x + 4 }}"
+      y2: "{{ origin.y - 1 }}"
+      z2: "{{ origin.z + 4 }}"
+      block: cobblestone
+
+  - name: Build walls (4 high)
+    tool: fill_area
+    description: Front wall
+    args:
+      x1: "{{ origin.x }}"
+      y1: "{{ origin.y }}"
+      z1: "{{ origin.z }}"
+      x2: "{{ origin.x + 4 }}"
+      y2: "{{ origin.y + 3 }}"
+      z2: "{{ origin.z }}"
+      block: cobblestone
+      hollow: true
+
+  - name: Build roof (5x5)
+    tool: fill_area
+    args:
+      x1: "{{ origin.x }}"
+      y1: "{{ origin.y + 3 }}"
+      z1: "{{ origin.z }}"
+      x2: "{{ origin.x + 4 }}"
+      y2: "{{ origin.y + 3 }}"
+      z2: "{{ origin.z + 4 }}"
+      block: cobblestone
+
+  - name: Place torch inside
+    tool: place_block
+    args:
+      x: "{{ origin.x + 2 }}"
+      y: "{{ origin.y + 2 }}"
+      z: "{{ origin.z + 2 }}"
+      block: torch
+
+  - name: Announce completion
+    tool: send_chat
+    args:
+      message: "Emergency shelter complete! Come find me."

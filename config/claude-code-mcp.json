@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "minecraft-ingame": {
+      "command": "node",
+      "args": ["packages/mcp-ingame/dist/index.js"],
+      "env": {
+        "MC_HOST": "localhost",
+        "MC_PORT": "25565",
+        "MC_USERNAME": "ClaudeBot",
+        "MC_AUTH": "offline"
+      }
+    },
+    "minecraft-outgame": {
+      "command": "node",
+      "args": ["packages/mcp-outgame/dist/index.js"],
+      "env": {
+        "WORKSPACE_ROOT": "${PWD}",
+        "PACKWIZ_BIN": "packwiz",
+        "MODRINTH_API": "https://api.modrinth.com/v2"
+      }
+    }
+  }
+}

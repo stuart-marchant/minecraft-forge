@@ -1,0 +1,46 @@
+# Playbook: Gather Wood
+#
+# A multi-step sequence that finds and chops nearby trees.
+# Playbooks are YAML definitions that Claude Code can execute
+# via the run_playbook tool. Each step maps to an MCP tool call.
+
+name: gather-wood
+description: Find and chop nearby trees, collecting dropped logs
+version: 1
+
+steps:
+  - name: Find trees
+    tool: find_blocks
+    args:
+      blockType: oak_log
+      radius: 32
+      count: 5
+    save_result: tree_positions
+
+  - name: Navigate to nearest tree
+    tool: move_to
+    args:
+      # Playbook engine substitutes from saved results
+      x: "{{ tree_positions[0].x }}"
+      y: "{{ tree_positions[0].y }}"
+      z: "{{ tree_positions[0].z }}"
+
+  - name: Equip axe if available
+    tool: equip_item
+    args:
+      item: "*_axe"
+      slot: hand
+    on_error: continue  # proceed even without an axe
+
+  - name: Chop trunk blocks
+    tool: dig_block
+    repeat_for: tree_positions
+    args:
+      x: "{{ item.x }}"
+      y: "{{ item.y }}"
+      z: "{{ item.z }}"
+    delay_ms: 500
+
+  - name: Report results
+    tool: list_inventory
+    description: Show what we collected

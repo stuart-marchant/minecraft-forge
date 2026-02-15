@@ -1,0 +1,15 @@
+# Minecraft Forge workspace configuration
+
+[minecraft]
+version = "1.21.4"
+loader = "fabric"
+# server_jar = "server/fabric-server-launch.jar"
+
+[paths]
+packs_dir = "packs"
+mods_dir = "mods"
+server_dir = "server"
+playbooks_dir = "playbooks"
+
+# Which modpack is currently active on the server
+# active_pack = "kitchen-sink"
