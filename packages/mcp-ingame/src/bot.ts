@@ -55,6 +55,18 @@ export async function createBot(config: BotConfig): Promise<Bot> {
       const movements = new Movements(bot!);
       movements.canDig = false;
       movements.allow1by1towers = false;
+
+      // Mark door blocks as passable for pathfinding.
+      // prismarine-block reports open doors as boundingBox:"block" (thin slab shape),
+      // so the pathfinder treats them as walls. We add doors to the carpets set
+      // (blocks treated as safe to walk through) to fix this.
+      const registry = bot!.registry;
+      for (const block of registry.blocksArray) {
+        if (block.name.includes("door") && !block.name.includes("iron")) {
+          (movements as any).carpets.add(block.id);
+        }
+      }
+
       bot!.pathfinder.setMovements(movements);
 
       // Configure auto-eat (disabled by default — tools can enable it)
