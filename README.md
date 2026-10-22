@@ -12,9 +12,9 @@ A two-sided Minecraft ecosystem controlled by Claude Code via MCP (Model Context
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22.23.4+, 24.22.1+ or 26.12.1+ (October 2026 security releases: fix the Brotli RCE CVE-2026-111497 and distrust the compromised eMudhra intermediate CAs; Node 20 is EOL and unpatched)
 - Java 21 (for Minecraft server)
-- Go 1.24+ (for packwiz: `go install github.com/packwiz/packwiz@latest`)
+- Go 1.26.10+ or 1.27.3+ (for packwiz: `go install github.com/packwiz/packwiz@latest`; earlier Go builds still trust the compromised eMudhra CA keys, so rebuild packwiz after upgrading Go)
 - Minecraft Java Edition
 
 ### Setup

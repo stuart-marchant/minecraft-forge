@@ -22,7 +22,7 @@ Both MCP servers use `@modelcontextprotocol/sdk` with **stdio transport** (not H
 ## Tech Stack
 
 - **Language:** TypeScript (strict mode, ES2022 target)
-- **Runtime:** Node.js 20+
+- **Runtime:** Node.js 22.23.4+ / 24.22.1+ / 26.12.1+ (Brotli CVE-2026-111497 + eMudhra CA fixes)
 - **Package manager:** npm workspaces (monorepo)
 - **Build:** tsup (fast, zero-config bundler for TypeScript)
 - **MCP SDK:** `@modelcontextprotocol/sdk` (latest)
